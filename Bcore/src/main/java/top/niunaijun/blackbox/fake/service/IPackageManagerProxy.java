@@ -356,6 +356,7 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             }
             
             PackageInfo packageInfo = BlackBoxCore.getBPackageManager().getPackageInfo(packageName, flags, BlackBoxCore.getUserId());
+            diagGetPackageInfo(packageName, flags, packageInfo);
             if (packageInfo != null) {
                 
                 if (packageInfo.requestedPermissions != null && packageInfo.requestedPermissionsFlags != null) {
@@ -376,6 +377,35 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 return method.invoke(who, args);
             }
             return null;
+        }
+
+        // DIAGNOSTIC (BBDIAG): what does Google Play services get when it inspects other apps?
+        private static int sDiagPkgCount = 0;
+
+        private void diagGetPackageInfo(String packageName, int flags, PackageInfo pi) {
+            try {
+                if (!"com.google.android.gms".equals(BActivityThread.getAppPackageName())
+                        || packageName == null || packageName.startsWith("com.google.android.")
+                        || sDiagPkgCount++ >= 200) {
+                    return;
+                }
+                String sig = "none";
+                if (pi != null) {
+                    android.content.pm.Signature[] sigs = pi.signatures;
+                    if ((sigs == null || sigs.length == 0) && pi.signingInfo != null) {
+                        sigs = pi.signingInfo.getApkContentsSigners();
+                    }
+                    if (sigs != null && sigs.length > 0) {
+                        byte[] d = java.security.MessageDigest.getInstance("SHA-1").digest(sigs[0].toByteArray());
+                        StringBuilder sb = new StringBuilder();
+                        for (byte b : d) sb.append(String.format("%02X", b));
+                        sig = sigs.length + " sig(s), sha1[0]=" + sb;
+                    }
+                }
+                Slog.e("BBDIAG", "gms getPackageInfo(" + packageName + ", flags=0x" + Integer.toHexString(flags)
+                        + ") -> " + (pi == null ? "NULL" : "v" + pi.versionName + " " + sig));
+            } catch (Throwable ignored) {
+            }
         }
 
         private boolean shouldAttachSigningInfo(int flags) {

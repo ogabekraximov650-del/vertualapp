@@ -49,6 +49,8 @@ public class NativeCore {
     );
 
 
+    private static int sDiagCount = 0;
+
     @Keep
     public static int getCallingUid(int origCallingUid) {
         try {
@@ -75,6 +77,17 @@ public class NativeCore {
                 
                 try {
                     int callingBUid = BlackBoxCore.getCallingBUid();
+                    // DIAGNOSTIC (BBDIAG): who does a GMS service think is calling it?
+                    try {
+                        if ("com.google.android.gms".equals(appPackageName) && sDiagCount++ < 300) {
+                            Log.e("BBDIAG", "getCallingUid in " + BlackBoxCore.getAppProcessName()
+                                    + ": origUid=" + origCallingUid
+                                    + " binderCallingPid=" + android.os.Binder.getCallingPid()
+                                    + " myPid=" + Process.myPid()
+                                    + " -> callingBUid(process-level)=" + callingBUid);
+                        }
+                    } catch (Throwable ignored) {
+                    }
                     if (callingBUid > 0 && callingBUid < Process.LAST_APPLICATION_UID) {
                         return callingBUid;
                     }
