@@ -864,6 +864,12 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
         }
         // Fallback: some document providers strip/rename extensions. Detect by zip content.
         try (ZipFile zipFile = new ZipFile(file)) {
+            // A regular APK has AndroidManifest.xml at the zip root. Such a file is NOT an .apks
+            // bundle even if it embeds other .apk files (e.g. Google Play services ships nested
+            // module APKs such as AdsDynamite.uncompressed.apk).
+            if (zipFile.getEntry("AndroidManifest.xml") != null) {
+                return false;
+            }
             Enumeration<? extends ZipEntry> entries = zipFile.entries();
             int apkCount = 0;
             while (entries.hasMoreElements()) {
