@@ -196,4 +196,8 @@
     <string name="unknown_app">Nomaʼlum ilova</string>
     <string name="storage_permission_message">Sandbox ilovalarini toʻgʻri ishga tushirish uchun bu ilovaga “Barcha fayllarga kirish” ruxsati kerak. Bu ruxsatsiz baʼzi ilovalar notoʻgʻri ishlashi mumkin.\n\nIltimos, keyingi ekranda ruxsat bering.</string>
     <string name="later">Keyinroq</string>
+    <string name="add_google_account">Google hisob qoʻshish</string>
+    <string name="add_google_account_opened">Google kirish oynasi ochilmoqda…</string>
+    <string name="add_google_account_added">Hisob qoʻshildi: %s</string>
+    <string name="add_google_account_failed">Hisob qoʻshib boʻlmadi: %s</string>
 </resources>

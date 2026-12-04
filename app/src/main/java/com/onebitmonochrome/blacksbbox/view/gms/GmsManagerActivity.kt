@@ -32,6 +32,27 @@ class GmsManagerActivity : LoadingActivity() {
         initViewModel()
 
         initRecyclerView()
+        initAddGoogleAccount()
+    }
+
+    private fun initAddGoogleAccount() {
+        viewBinding.addGoogleAccount.setOnClickListener {
+            // Use the first virtual user that has Google services installed (user 0 by default).
+            val userId = mAdapter.getItems().firstOrNull { it.isInstalledGms }?.userID ?: 0
+            if (mAdapter.getItems().none { it.isInstalledGms }) {
+                toast(R.string.no_gms)
+                return@setOnClickListener
+            }
+            top.niunaijun.blackbox.utils.GoogleAccountHelper.addGoogleAccount(userId) { ok, info ->
+                runOnUiThread {
+                    when {
+                        ok && info == null -> toast(R.string.add_google_account_opened)
+                        ok -> toast(getString(R.string.add_google_account_added, info))
+                        else -> toast(getString(R.string.add_google_account_failed, info ?: ""))
+                    }
+                }
+            }
+        }
     }
 
     private fun initViewModel() {

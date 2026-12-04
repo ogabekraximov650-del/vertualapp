@@ -194,4 +194,8 @@
     <string name="unknown_app">Unknown App</string>
     <string name="storage_permission_message">This app needs \'All Files Access\' permission to properly run sandboxed apps. Without this permission, some apps may not work correctly.\n\nPlease grant permission in the next screen.</string>
     <string name="later">Later</string>
+    <string name="add_google_account">Add Google account</string>
+    <string name="add_google_account_opened">Opening Google sign-in…</string>
+    <string name="add_google_account_added">Account added: %s</string>
+    <string name="add_google_account_failed">Could not add account: %s</string>
 </resources>
