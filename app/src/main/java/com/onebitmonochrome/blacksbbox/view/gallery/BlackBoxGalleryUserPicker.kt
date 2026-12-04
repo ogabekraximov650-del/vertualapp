@@ -33,13 +33,13 @@ object BlackBoxGalleryUserPicker {
     fun subtitleForUser(userId: Int): String {
         return AppManager.mRemarkSharedPreferences.getString("Remark$userId", null)
             ?.takeIf { it.isNotBlank() }
-            ?: "User $userId"
+            ?: "Foydalanuvchi $userId"
     }
 
     private fun labelForUser(user: BUserInfo): String {
         val remark = AppManager.mRemarkSharedPreferences.getString("Remark${user.id}", null)
             ?.takeIf { it.isNotBlank() }
-        val fallbackName = user.name?.takeIf { it.isNotBlank() } ?: "User ${user.id}"
+        val fallbackName = user.name?.takeIf { it.isNotBlank() } ?: "Foydalanuvchi ${user.id}"
         return if (remark != null && remark != fallbackName) {
             "$remark ($fallbackName)"
         } else {

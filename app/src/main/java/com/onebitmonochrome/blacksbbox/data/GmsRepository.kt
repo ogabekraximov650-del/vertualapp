@@ -18,7 +18,7 @@ class GmsRepository {
         BlackBoxCore.get().users.forEach {
             val userId = it.id
             val userName =
-                AppManager.mRemarkSharedPreferences.getString("Remark$userId", "User $userId") ?: ""
+                AppManager.mRemarkSharedPreferences.getString("Remark$userId", "Foydalanuvchi $userId") ?: ""
             val isInstalled = BlackBoxCore.get().isInstallGms(userId)
             val hasTraces = BlackBoxCore.get().hasGmsTraces(userId)
             val bean = GmsBean(userId, userName, isInstalled, hasTraces)
