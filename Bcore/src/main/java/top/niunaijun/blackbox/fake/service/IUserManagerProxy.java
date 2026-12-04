@@ -58,6 +58,34 @@ public class IUserManagerProxy extends BinderInvocationStub {
         }
     }
 
+    // Google Play services asks for the "seed account" while opening the add-account flow. The
+    // system requires MANAGE_USERS (which the host app does not hold) and throws a
+    // SecurityException; GMS cannot handle it and kills its own process, so the sign-in screen
+    // closed immediately. A virtual space has no seed account: answer "none".
+    @ProxyMethod("getSeedAccountName")
+    public static class GetSeedAccountName extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            return null;
+        }
+    }
+
+    @ProxyMethod("getSeedAccountType")
+    public static class GetSeedAccountType extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            return null;
+        }
+    }
+
+    @ProxyMethod("getSeedAccountOptions")
+    public static class GetSeedAccountOptions extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            return null;
+        }
+    }
+
     @ProxyMethod("getProfileParent")
     public static class GetProfileParent extends MethodHook {
         @Override
