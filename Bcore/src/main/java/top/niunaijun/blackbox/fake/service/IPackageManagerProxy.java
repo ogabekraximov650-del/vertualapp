@@ -664,8 +664,11 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             String authority = (String) args[0];
             int flags = MethodParameterUtils.toInt(args[1]);
             if (BlackBoxMediaContract.PUBLIC_AUTHORITY.equals(authority)) {
-                ProviderInfo providerInfo = BlackBoxCore.getPackageManager()
-                        .resolveContentProvider(BlackBoxCore.getHostPkg() + ".blackbox.MediaProvider", flags);
+                // Call the real system service directly: going through
+                // BlackBoxCore.getPackageManager() re-enters this hook (infinite recursion).
+                Object[] hostArgs = args.clone();
+                hostArgs[0] = BlackBoxCore.getHostPkg() + ".blackbox.MediaProvider";
+                ProviderInfo providerInfo = (ProviderInfo) method.invoke(who, hostArgs);
                 if (providerInfo != null) {
                     providerInfo = new ProviderInfo(providerInfo);
                     providerInfo.authority = BlackBoxMediaContract.PUBLIC_AUTHORITY;
@@ -674,10 +677,8 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             }
             ProviderInfo providerInfo = BlackBoxCore.getBPackageManager().resolveContentProvider(authority, flags, BActivityThread.getUserId());
             if (providerInfo == null) {
-                providerInfo = BlackBoxCore.getPackageManager().resolveContentProvider(authority, flags);
-                if (providerInfo != null && AppSystemEnv.isOpenPackage(providerInfo.packageName)) {
-                    return providerInfo;
-                }
+                // Not a virtual app provider: ask the real system service.
+                // (Calling BlackBoxCore.getPackageManager() here re-enters this hook forever.)
                 return method.invoke(who, args);
             }
             return providerInfo;
