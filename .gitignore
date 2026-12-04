@@ -31,7 +31,7 @@ logs/
 # Local workspace / scratch content that should not go online
 .tmp_*/
 .venv-pdf/
-.github/
+!.github/
 Github/
 docs/
 tools/
