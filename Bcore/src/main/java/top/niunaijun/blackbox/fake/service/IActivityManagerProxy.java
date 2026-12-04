@@ -699,13 +699,25 @@ public class IActivityManagerProxy extends ClassInvocationStub {
                     }
                 }
             }
+            // sendBroadcastAsUser(..., UserHandle.ALL / CURRENT) from a guest app (e.g. Google
+            // Play services) needs INTERACT_ACROSS_USERS_FULL which we do not hold. Send it as the
+            // host's own user instead of letting the system throw a SecurityException.
+            if (args != null && args.length > 0 && args[args.length - 1] instanceof Integer) {
+                int lastUser = (Integer) args[args.length - 1];
+                if (lastUser == -1 /* USER_ALL */ || lastUser == -2 /* USER_CURRENT */) {
+                    args[args.length - 1] = hostUserId;
+                }
+            }
 
             int intentIndex = getIntentIndex(args);
             Intent intent = (Intent) args[intentIndex];
             String resolvedType = (String) args[intentIndex + 1];
             Intent proxyIntent = BlackBoxCore.getBActivityManager().sendBroadcast(intent, resolvedType, BActivityThread.getUserId());
             if (proxyIntent != null) {
-                proxyIntent.setExtrasClassLoader(BActivityThread.getApplication().getClassLoader());
+                android.app.Application app = BActivityThread.getApplication();
+                if (app != null) {
+                    proxyIntent.setExtrasClassLoader(app.getClassLoader());
+                }
                 ProxyBroadcastRecord.saveStub(proxyIntent, intent, BActivityThread.getUserId());
                 args[intentIndex] = proxyIntent;
             }

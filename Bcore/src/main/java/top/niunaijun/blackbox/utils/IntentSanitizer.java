@@ -38,7 +38,18 @@ public final class IntentSanitizer {
         if (bundle == null) {
             return;
         }
-        for (String key : new ArrayList<>(bundle.keySet())) {
+        ArrayList<String> keys;
+        try {
+            keys = new ArrayList<>(bundle.keySet());
+        } catch (Throwable e) {
+            // keySet() unparcels the whole bundle. In the BlackBox server process the guest app's
+            // Parcelable classes (e.g. Google Play services' BeginSignInRequest) are not loadable,
+            // which throws BadParcelableException and used to abort startActivity entirely.
+            // Intent.getExtras() returns a copy, so skipping here leaves the original extras intact.
+            Slog.w(TAG, "Skipping sanitize: extras not readable in this process, error=" + e.getClass().getSimpleName());
+            return;
+        }
+        for (String key : keys) {
             Object value;
             try {
                 value = bundle.get(key);
@@ -90,7 +101,14 @@ public final class IntentSanitizer {
 
     private static void restoreBundle(Bundle bundle, ClassLoader classLoader) {
         bundle.setClassLoader(classLoader);
-        for (String key : new ArrayList<>(bundle.keySet())) {
+        ArrayList<String> keys;
+        try {
+            keys = new ArrayList<>(bundle.keySet());
+        } catch (Throwable e) {
+            Slog.w(TAG, "Skipping restore: extras not readable, error=" + e.getClass().getSimpleName());
+            return;
+        }
+        for (String key : keys) {
             if (key.startsWith(CLASS_MARKER_PREFIX)) {
                 String originalKey = key.substring(CLASS_MARKER_PREFIX.length());
                 String className = bundle.getString(key);
