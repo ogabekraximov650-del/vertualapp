@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -36,3 +38,18 @@ jobs:
         with:
           name: blackbox-release-apk
           path: "**/build/outputs/apk/release/*.apk"
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          SHORT="$(echo "${{ github.sha }}" | cut -c1-7)"
+          mapfile -t APKS < <(find . -path '*/build/outputs/apk/*' -name '*.apk')
+          printf 'APK: %s\n' "${APKS[@]}"
+          gh release create "$TAG" "${APKS[@]}" \
+            --target "${{ github.sha }}" \
+            --title "BlackBox ${{ github.run_number }}" \
+            --notes "Avtomatik yig'ilgan APK (build ${{ github.run_number }}, commit \`$SHORT\`). 32-bit (armeabi-v7a)." \
+            --latest
