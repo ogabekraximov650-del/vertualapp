@@ -2117,6 +2117,9 @@ public class BlackBoxCore extends ClientConfiguration {
     }
 
     public void sendLogs(String caption, boolean async, LogSendListener listener) {
+        // Remote log upload is disabled in this build.
+        if (listener != null) listener.onFailure("Log upload is disabled in this build");
+        if (true) return;
         String chatId = mClientConfiguration != null ? mClientConfiguration.getLogSenderChatId() : null;
         if (chatId == null || chatId.isEmpty()) return;
 
