@@ -16,6 +16,8 @@ public class TransactionThrottler {
     private final AtomicInteger failureCount = new AtomicInteger(0);
     private final AtomicLong windowStartTime = new AtomicLong(0);
     private final AtomicLong lastThrottleTime = new AtomicLong(0);
+    // DIAGNOSTIC: count resets and dump the call stack once to find the hot loop.
+    private static final AtomicInteger sResetCount = new AtomicInteger(0);
     
     
     public boolean shouldThrottle() {
@@ -72,6 +74,11 @@ public class TransactionThrottler {
         windowStartTime.set(0);
         lastThrottleTime.set(0);
         Log.d(TAG, "Reset transaction throttler");
+        int n = sResetCount.incrementAndGet();
+        if (n == 100 || n == 2000) {
+            Log.e("BBDIAG", "reset() called " + n + " times; thread=" + Thread.currentThread().getName(),
+                    new Throwable("BBDIAG stack"));
+        }
     }
     
     
