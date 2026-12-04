@@ -77,7 +77,21 @@ public class SystemProviderStub extends ClassInvocationStub implements BContentP
                     }
                 }
             }
-            return method.invoke(mBase, args);
+            try {
+                return method.invoke(mBase, args);
+            } catch (java.lang.reflect.InvocationTargetException e) {
+                // The host app may not write secure/global settings (WRITE_SECURE_SETTINGS) or read
+                // protected ones. Guest apps such as Google Play services then crashed with an
+                // uncaught SecurityException ("Settings.Secure.putString"). Treat it as "no value /
+                // write ignored" instead of letting the guest process die.
+                Throwable cause = e.getCause();
+                if (cause instanceof SecurityException) {
+                    top.niunaijun.blackbox.utils.Slog.w("SystemProviderStub",
+                            "Ignoring SecurityException from settings call: " + cause.getMessage());
+                    return new android.os.Bundle();
+                }
+                throw e;
+            }
         }
         
         
