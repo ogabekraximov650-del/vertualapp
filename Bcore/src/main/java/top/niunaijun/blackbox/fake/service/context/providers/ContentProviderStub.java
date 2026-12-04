@@ -86,6 +86,12 @@ public class ContentProviderStub extends ClassInvocationStub implements BContent
                 }
                 
                 AttributionSourceUtils.fixAttributionSourceInArgs(args);
+                // Android <= 11: args[0] is callingPkg. The system validates it against the real
+                // (host) uid, so a guest package name gets "Package X does not belong to <uid>"
+                // (e.g. Google Play services' DynamiteLoader query). Use the host package.
+                if (args[0] instanceof String) {
+                    args[0] = BlackBoxCore.getHostPkg();
+                }
             }
         }
         

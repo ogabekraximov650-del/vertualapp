@@ -115,6 +115,18 @@ public class IAccountManagerProxy extends BinderInvocationStub {
         }
     }
 
+    // Android 10+: AccountManager.getAccounts() -> IAccountManager.getAccounts(type, opPackageName).
+    // Without this hook the guest package name reached the real system service, which threw
+    // "Package X does not belong to <host uid>" (Google Play crashed in a restart loop).
+    @ProxyMethod("getAccounts")
+    public static class getAccounts extends MethodHook {
+
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            return BAccountManager.get().getAccountsAsUser((String) args[0]);
+        }
+    }
+
     @ProxyMethod("getAccountsAsUser")
     public static class getAccountsAsUser extends MethodHook {
 
