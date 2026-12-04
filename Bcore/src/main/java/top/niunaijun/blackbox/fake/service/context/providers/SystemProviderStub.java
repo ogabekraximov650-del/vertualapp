@@ -56,6 +56,12 @@ public class SystemProviderStub extends ClassInvocationStub implements BContentP
         if ("call".equals(methodName)) {
             
             if (args != null) {
+                // Android 10/11: call(String callingPkg, ...). The system checks callingPkg
+                // against the real (host) uid, so a guest package name is rejected with
+                // "Package X does not belong to <uid>". Report the host package instead.
+                if (args.length > 0 && args[0] instanceof String) {
+                    args[0] = BlackBoxCore.getHostPkg();
+                }
                 Class<?> attributionSourceClass = BRAttributionSource.getRealClass();
                 for (int i = 0; i < args.length; i++) {
                     Object arg = args[i];
