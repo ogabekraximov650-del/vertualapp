@@ -51,6 +51,39 @@ public class NativeCore {
 
     private static int sDiagCount = 0;
 
+    // pid -> {virtual app id, timestamp}
+    private static final java.util.concurrent.ConcurrentHashMap<Integer, long[]> sPidToBUid =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final ThreadLocal<Boolean> sResolving = new ThreadLocal<>();
+
+    /** Virtual app id of the process that is calling us right now, or -1 if unknown/not virtual. */
+    private static int resolveBUidByCallingPid() {
+        try {
+            int callerPid = android.os.Binder.getCallingPid();
+            if (callerPid <= 0 || callerPid == Process.myPid()) {
+                return -1;
+            }
+            long now = System.currentTimeMillis();
+            long[] cached = sPidToBUid.get(callerPid);
+            if (cached != null && now - cached[1] < 60_000L) {
+                return (int) cached[0];
+            }
+            if (Boolean.TRUE.equals(sResolving.get())) {
+                return -1; // avoid re-entrancy while our own IPC is running
+            }
+            sResolving.set(Boolean.TRUE);
+            try {
+                int uid = BlackBoxCore.getBActivityManager().getBUidByCallingPid(callerPid);
+                sPidToBUid.put(callerPid, new long[]{uid, now});
+                return uid;
+            } finally {
+                sResolving.set(Boolean.FALSE);
+            }
+        } catch (Throwable ignored) {
+            return -1;
+        }
+    }
+
     @Keep
     public static int getCallingUid(int origCallingUid) {
         try {
@@ -77,6 +110,13 @@ public class NativeCore {
                 
                 try {
                     int callingBUid = BlackBoxCore.getCallingBUid();
+                    // Per-transaction caller: the process-level callingBUid is whoever STARTED this
+                    // process, not who is calling now. Resolve the real caller by its pid so e.g.
+                    // Google Play services sees its own uid when its UI process calls it.
+                    int mappedBUid = resolveBUidByCallingPid();
+                    if (mappedBUid > 0) {
+                        callingBUid = mappedBUid;
+                    }
                     // DIAGNOSTIC (BBDIAG): who does a GMS service think is calling it?
                     try {
                         if ("com.google.android.gms".equals(appPackageName) && sDiagCount++ < 300) {

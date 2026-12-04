@@ -431,6 +431,14 @@ public class BActivityManager extends BlackManager<IBActivityManagerService> {
         }
     }
 
+    public int getBUidByCallingPid(int pid) {
+        try {
+            return getService().getBUidByCallingPid(pid);
+        } catch (Throwable e) {
+            return -1;
+        }
+    }
+
     public String getPackageForIntentSender(IBinder target) {
         try {
             return getService().getPackageForIntentSender(target, BActivityThread.getUserId());

@@ -384,6 +384,15 @@ public class BActivityManagerService extends IBActivityManagerService.Stub imple
     }
 
     @Override
+    public int getBUidByCallingPid(int pid) throws RemoteException {
+        ProcessRecord record = BProcessManagerService.get().findProcessByPid(pid);
+        if (record == null) {
+            return -1;
+        }
+        return top.niunaijun.blackbox.core.system.user.BUserHandle.getAppId(record.buid);
+    }
+
+    @Override
     public void systemReady() {
         mBroadcastManager.startup();
     }

@@ -58,4 +58,7 @@ interface IBActivityManagerService {
     void getIntentSender(in IBinder target, String packageName, int uid, int userId);
     String getPackageForIntentSender(in IBinder target, int userId);
     int getUidForIntentSender(in IBinder target, int userId);
+
+    // Virtual app id of the virtual process with this real pid, or -1 if it is not a virtual process.
+    int getBUidByCallingPid(int pid);
 }
