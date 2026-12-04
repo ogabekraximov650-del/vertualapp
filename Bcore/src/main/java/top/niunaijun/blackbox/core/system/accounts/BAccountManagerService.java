@@ -1374,7 +1374,22 @@ public class BAccountManagerService extends IBAccountManagerService.Stub impleme
     }
 
     public void loadAuthenticatorCache(String packageName) {
-        mAuthenticatorCache.authenticators.clear();
+        if (packageName == null) {
+            mAuthenticatorCache.authenticators.clear();
+        } else {
+            // Only drop this package's authenticators. Clearing the whole map here (as before)
+            // wiped every other authenticator - e.g. "com.google" from GMS/GSF - each time any
+            // app was installed, so adding a Google account later failed with "bind failure".
+            java.util.Iterator<Map.Entry<String, AuthenticatorInfo>> it =
+                    mAuthenticatorCache.authenticators.entrySet().iterator();
+            while (it.hasNext()) {
+                AuthenticatorInfo info = it.next().getValue();
+                if (info != null && info.serviceInfo != null
+                        && packageName.equals(info.serviceInfo.packageName)) {
+                    it.remove();
+                }
+            }
+        }
         Intent intent = new Intent(AccountManager.ACTION_AUTHENTICATOR_INTENT);
         if (packageName != null) {
             intent.setPackage(packageName);
